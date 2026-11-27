@@ -216,7 +216,12 @@ $("go").onclick=async()=>{
       else fail("Could not start the quiz: "+s.error);
       return;
     }
-  }catch(err){ fail("Could not verify your LRN. Check your internet connection and try again."); return; }
+  }catch(err){
+    const m=String(err&&err.message||err);
+    const net=/failed to fetch|networkerror|load failed/i.test(m);
+    fail(net ? "Could not reach the server. Check your internet connection and try again. (If this keeps happening, the teacher should re-deploy the Apps Script with access set to Anyone.)" : "Could not verify your LRN. Server said: "+m);
+    return;
+  }
   finally{ btn.disabled=false; btn.textContent="Start quiz"; }
   player={name,section:section||"-",lrn};
   try{localStorage.setItem("tleict_player",JSON.stringify(player)); localStorage.setItem("tleict_used_"+lrn,"1");}catch(x){}

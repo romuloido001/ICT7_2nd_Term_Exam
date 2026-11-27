@@ -12,8 +12,14 @@
 var SHEET_NAME = 'TLE_ICT_T2_Responses';
 var HEADERS = ['Timestamp', 'Name', 'Section', 'Score', 'Total', 'Seconds', 'Answers', 'Key', 'LRN', 'Status'];
 
+// Only needed if this script was created at script.google.com (not from Extensions > Apps Script inside the Sheet).
+// Paste the ID from your Sheet URL: https://docs.google.com/spreadsheets/d/<149ShWudyvc5SGdpAGXCX0TKJJd7HIDJA_XZyGCahAQw>/edit
+var SPREADSHEET_ID = '';
+
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet() ||
+    (SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : null);
+  if (!ss) throw new Error('Script is not linked to a Sheet. Set SPREADSHEET_ID in Code.gs.');
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
