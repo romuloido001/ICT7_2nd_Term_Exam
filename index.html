@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 7 TLE-ICT Term 2 Examination | Calinan National High School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1b2d; --panel:#16263d; --panel2:#1c3150; --ink:#e8f0fb; --mute:#93a6c2;
+  --line:#2a4266; --accent:#38d6a0; --accent-ink:#06261c; --warn:#ffb454; --bad:#ff6b7a; --ok:#38d6a0;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#eef3fa; --panel:#ffffff; --panel2:#e4ecf7; --ink:#10223b; --mute:#566a88; --line:#c7d5e8; --accent:#0a8f66; --accent-ink:#ffffff; --warn:#b8690a; --bad:#c9283b; --ok:#0a8f66;}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5;min-height:100vh}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+header{padding:20px 16px 8px;max-width:860px;margin:0 auto}
+header .school{color:var(--mute);font-size:.9rem}
+header h1{margin:2px 0 0;font-size:clamp(1.5rem,4.5vw,2.2rem);letter-spacing:-.02em}
+header h1 .bits{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-weight:600}
+nav{max-width:860px;margin:10px auto 0;padding:0 16px;display:flex;gap:6px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mute);font:inherit;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+label{display:block;font-size:.9rem;color:var(--mute);margin:12px 0 4px}
+input[type=text],select{width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit}
+button.primary,button.ghost{font:inherit;border-radius:8px;padding:12px 20px;cursor:pointer;border:1px solid var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.progress{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.qmeta{display:flex;justify-content:space-between;color:var(--mute);font-size:.9rem;margin-bottom:8px}
+.qtext{font-size:1.2rem;font-weight:500;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;cursor:pointer}
+.opt .k{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--accent);min-width:1.2em}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--panel2))}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--panel2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--panel2))}
+.fb{margin-top:14px;padding:12px;border-radius:8px;border-left:4px solid var(--accent);background:var(--panel2)}
+.fb.bad{border-left-color:var(--bad)}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.score{font-size:3.2rem;font-weight:700;letter-spacing:-.03em;margin:0}
+.score small{font-size:1.2rem;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:.85rem}
+td.num,th.num{text-align:right;font-family:'IBM Plex Mono',monospace}
+.wrapx{overflow-x:auto}
+.rank{font-family:'IBM Plex Mono',monospace;font-weight:700;width:2.5em}
+.me{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.bar{display:inline-block;height:10px;border-radius:3px;background:var(--accent);vertical-align:middle}
+.bar.mid{background:var(--warn)} .bar.low{background:var(--bad)}
+.dist{display:flex;gap:6px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:.82rem}
+.dist span{padding:2px 6px;border-radius:4px;background:var(--panel2)}
+.dist span.c{background:var(--ok);color:var(--accent-ink);font-weight:700}
+.tag{font-size:.8rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.note{color:var(--mute);font-size:.88rem}
+.status{font-size:.88rem;color:var(--mute);margin:0 0 10px}
+.status.err{color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--panel2);border-radius:8px;padding:12px}
+.stat b{display:block;font-size:1.5rem}
+footer{text-align:center;color:var(--mute);font-size:.82rem;padding:0 16px 30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="school">Calinan National High School &middot; Grade 7 &middot; SY 2026-2027</div>
+  <h1>TLE-ICT Term 2 Examination <span class="bits" aria-hidden="true">1101&#8322;</span></h1>
+</header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="t-quiz" aria-selected="true" data-view="quiz">Quiz</button>
+  <button role="tab" id="t-lb" aria-selected="false" data-view="lb">Leaderboard</button>
+  <button role="tab" id="t-ia" aria-selected="false" data-view="ia">Item analysis</button>
+</nav>
+
+<main>
+  <!-- QUIZ -->
+  <section id="v-quiz">
+    <div id="start" class="panel">
+      <h2 style="margin-top:0">Ready to take the quiz?</h2>
+      <p class="note">20 items on OSH standards, computer number systems and number conversions. You see the correct answer after each item. Your score is saved to the class leaderboard. <b>You can take this quiz only once per LRN</b>, and your attempt counts as soon as you press Start.</p>
+      <label for="name">Full name</label>
+      <input id="name" type="text" autocomplete="name" placeholder="e.g. Juan Dela Cruz" maxlength="60">
+      <label for="lrn">LRN (Learner Reference Number, 12 digits)</label>
+      <input id="lrn" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456789012" maxlength="12">
+      <label for="section">Section</label>
+      <input id="section" type="text" placeholder="e.g. Grade 7 - Rizal" maxlength="40">
+      <div class="row"><button class="primary" id="go">Start quiz</button></div>
+      <p id="startErr" class="status err hidden"></p>
+    </div>
+
+    <div id="play" class="panel hidden">
+      <div class="progress"><i id="pbar"></i></div>
+      <div class="qmeta"><span id="qno"></span><span id="topic"></span></div>
+      <p class="qtext" id="qtext"></p>
+      <div class="opts" id="opts"></div>
+      <div id="fb" class="fb hidden" aria-live="polite"></div>
+      <div class="row"><button class="primary" id="next" disabled>Next item</button></div>
+    </div>
+
+    <div id="done" class="panel hidden">
+      <p class="note" id="who"></p>
+      <p class="score"><span id="sc"></span><small> / 20</small></p>
+      <p id="msg" style="margin-top:0"></p>
+      <p id="saveStatus" class="status"></p>
+      <h3>Your answers</h3>
+      <div class="wrapx"><table><thead><tr><th class="num">#</th><th>Your answer</th><th>Correct</th><th></th></tr></thead><tbody id="review"></tbody></table></div>
+      <p class="note">Each LRN can take this quiz only once. Ask your teacher if you need your attempt reset.</p>
+      <div class="row">
+        <button class="primary" id="seeLb">View leaderboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="v-lb" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin:0 0 8px">
+        <h2 style="margin:0">Leaderboard</h2>
+        <button class="ghost" id="refLb">Refresh</button>
+      </div>
+      <p id="lbStatus" class="status">Loading...</p>
+      <div class="wrapx"><table><thead><tr><th>Rank</th><th>Name</th><th>LRN</th><th>Section</th><th class="num">Score</th><th class="num">Time</th></tr></thead><tbody id="lbBody"></tbody></table></div>
+      <p class="note">Ranked by score, then by the shortest time. Each learner's best attempt is shown (matched by LRN). LRNs are partly hidden.</p>
+    </div>
+  </section>
+
+  <!-- ITEM ANALYSIS -->
+  <section id="v-ia" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin:0 0 8px">
+        <h2 style="margin:0">Item analysis</h2>
+        <button class="ghost" id="refIa">Refresh</button>
+      </div>
+      <p id="iaStatus" class="status">Loading...</p>
+      <div class="stats" id="iaStats"></div>
+      <div class="wrapx"><table><thead><tr><th class="num">#</th><th>Item</th><th>Correct responses</th><th>Answer choices picked</th><th>Difficulty</th></tr></thead><tbody id="iaBody"></tbody></table></div>
+      <p class="note">Difficulty index = share of takers who answered correctly. 0.80 and above: easy. 0.30 to 0.79: moderate. Below 0.30: difficult. The correct answer is highlighted in each row.</p>
+    </div>
+  </section>
+</main>
+
+<footer>Calinan National High School &middot; TLE-ICT Term 2 Examination &middot; Prepared by Rowena Valiente Baul, Teacher II and Developed Digitally by Romulo J. Ido Jr., Teacher III</footer>
+
+<script>
+/* ===== CONFIG ===== */
+const API_URL = "https://script.google.com/macros/s/AKfycbzBnGpATkaZrkyiX9ZsDcTxFQtLO3wP-1F8plRB-orYmB2MpqIH_H6e-5LgP4Abl0IY/exec";
+
+/* ===== QUESTIONS (a = index of correct option: 0=A ... 3=D) ===== */
+const Q = [
+ {t:"OSH in ICT",q:"While making an OSH poster, Layla wants to include the correct monitor position. Which OSH guideline should she remember?",o:["Place the monitor below the desk.","Place the monitor behind the user.","Position the top of the screen at or slightly below eye level.","Position the monitor on the floor."],a:2},
+ {t:"OSH in ICT",q:"Chou is identifying safe practices in an ICT workplace. Which practice helps prevent tripping accidents?",o:["Using a brighter monitor","Keeping cables organized and secured","Increasing computer volume","Turning off the keyboard light"],a:1},
+ {t:"OSH in ICT",q:"Miya notices that several cables are stretched across the classroom walkway. Why is this considered an ICT workplace hazard?",o:["Cables can make the internet slower.","Cables can reduce monitor brightness.","Cables can damage computer software.","Cables can cause people to trip and fall."],a:3},
+ {t:"OSH in ICT",q:"Alucard often works on a computer while sitting with poor posture. After a few hours, he experiences back and shoulder pain. Which action would best solve the problem?",o:["Move closer to the monitor.","Use more extension cords.","Sit on the edge of the chair.","Use an ergonomic chair and maintain proper sitting posture."],a:3},
+ {t:"Number conversion",q:"During an ICT activity, Gusion converted the binary number 1101\u2082 to decimal. Which answer should he get?",o:["11","12","13","14"],a:2},
+ {t:"Number conversion",q:"Kagura is practicing number system conversions. She needs to convert the decimal number 10\u2081\u2080 to binary. Which is the correct answer?",o:["1111\u2082","1010\u2082","1000\u2082","1100\u2082"],a:1},
+ {t:"Number systems",q:"While checking their charts, Benedetta noticed that one of the entries was incorrect. Which entry should be corrected?",o:["Binary - Base 2","Octal - Base 8","Decimal - Base 10","Hexadecimal - Base 10"],a:3},
+ {t:"Number conversion",q:"Beatrix converted the decimal number 16\u2081\u2080 to hexadecimal. What is the correct answer?",o:["16\u2081\u2086","15\u2081\u2086","F\u2081\u2086","10\u2081\u2086"],a:3},
+ {t:"Number systems",q:"During an ICT lesson, Brody asks which number system uses only 0 and 1.",o:["Decimal","Binary","Octal","Hexadecimal"],a:1},
+ {t:"Number systems",q:"Floryn is making a chart about number systems. Which number system has a base of 10?",o:["Binary","Octal","Decimal","Hexadecimal"],a:2},
+ {t:"Number systems",q:"Fredrinn learned that hexadecimal uses numbers and letters. Which letter can be used in hexadecimal?",o:["G","H","Z","A"],a:3},
+ {t:"Number systems",q:"Joy says that binary numbers are important because computers use them. Why?",o:["Computers understand only letters.","Computers use 0s and 1s to process data.","Computers use only decimal numbers.","Computers do not use numbers."],a:1},
+ {t:"Number systems",q:"Wanwan sees the number 1101\u2082. How can she say that it is a binary number?",o:["It uses digits from 0-9.","It has letters.","It uses only 0s and 1s.","It uses digits from 0-7."],a:2},
+ {t:"Number systems",q:"Yin is comparing decimal and hexadecimal. Which statement is correct?",o:["Decimal uses 0-9 only.","Decimal uses A-F.","Hexadecimal uses only 0 and 1.","Both systems use only 0-7."],a:0},
+ {t:"Number conversion",q:"Valentina converts 101\u2082 into decimal. What is the correct answer?",o:["4","5","6","7"],a:1},
+ /* Item 16: the original answer key lists D (1000), but 9 in binary is 1001 (A). Corrected here. */
+ {t:"Number conversion",q:"Julian converts 9\u2081\u2080 into binary. Which answer is correct?",o:["1001\u2082","1010\u2082","1111\u2082","1000\u2082"],a:0},
+ {t:"Number conversion",q:"During a conversion activity, Arlott wrote 100\u2082 = 4\u2081\u2080. What can you say about his answer?",o:["It is incorrect because the answer is 3.","It is incorrect because the answer is 5.","It is incorrect because the answer is 2.","It is correct."],a:3},
+ {t:"Number systems",q:"While checking a chart, Masha found one incorrect statement. Which statement is incorrect?",o:["Binary uses digits 0 and 1.","Decimal uses digits 0 to 9.","Octal uses digits 0 to 7.","Binary uses digits 0 to 9."],a:3},
+ {t:"Number systems",q:"Luo Yi is creating a Number System Comparison Chart. Which group of information should she include?",o:["Binary-Base 2, Decimal-Base 10","Binary-Base 10, Decimal-Base 2","Octal-Base 2, Hexadecimal-Base 8","Decimal-Base 16, Binary-Base 8"],a:0},
+ {t:"Number systems",q:"Paquito is creating a Number System Comparison Chart. Which information should he include under the Hexadecimal Number System?",o:["Base 16; uses digits 0-9 and letters A-F","Base 10; uses digits 0-9 only","Base 8; uses digits 0-7 only","Base 2; uses digits 0 and 1 only"],a:0}
+];
+const L = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+
+/* ===== NAV ===== */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+function show(v){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
+  ["quiz","lb","ia"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
+  if(v==="lb") loadLb();
+  if(v==="ia") loadIa();
+}
+
+/* ===== STATE ===== */
+let player={}, idx=0, answers=[], startTime=0, locked=false, lastSaved=null;
+try{ const p=JSON.parse(localStorage.getItem("tleict_player")||"{}"); $("name").value=p.name||""; $("section").value=p.section||""; $("lrn").value=p.lrn||""; }catch(e){}
+
+$("go").onclick=async()=>{
+  const name=$("name").value.trim(), section=$("section").value.trim(), lrn=$("lrn").value.replace(/\s/g,"");
+  const e=$("startErr"), btn=$("go");
+  const fail=m=>{ e.textContent=m; e.classList.remove("hidden"); };
+  if(name.length<2){ fail("Enter your full name to start."); $("name").focus(); return; }
+  if(!/^\d{12}$/.test(lrn)){ fail("Enter your 12-digit LRN (numbers only)."); $("lrn").focus(); return; }
+  e.classList.add("hidden");
+  if(localStorage.getItem("tleict_used_"+lrn)){ fail("This LRN has already taken the quiz. Each LRN can take it only once."); return; }
+  btn.disabled=true; btn.textContent="Checking LRN...";
+  try{
+    const c=await get("check","&lrn="+lrn);
+    if(c.taken){ try{localStorage.setItem("tleict_used_"+lrn,"1");}catch(x){} fail("This LRN has already taken the quiz. Each LRN can take it only once. See the leaderboard for results."); return; }
+    const s=await post({action:"start",name,section:section||"-",lrn});
+    if(s.ok===false){
+      if(s.error==="ALREADY_TAKEN"){ try{localStorage.setItem("tleict_used_"+lrn,"1");}catch(x){} fail("This LRN has already taken the quiz. Each LRN can take it only once."); }
+      else fail("Could not start the quiz: "+s.error);
+      return;
+    }
+  }catch(err){ fail("Could not verify your LRN. Check your internet connection and try again."); return; }
+  finally{ btn.disabled=false; btn.textContent="Start quiz"; }
+  player={name,section:section||"-",lrn};
+  try{localStorage.setItem("tleict_player",JSON.stringify(player)); localStorage.setItem("tleict_used_"+lrn,"1");}catch(x){}
+  idx=0; answers=[]; startTime=Date.now();
+  $("start").classList.add("hidden"); $("done").classList.add("hidden"); $("play").classList.remove("hidden");
+  render();
+};
+
+function render(){
+  const q=Q[idx]; locked=false;
+  $("qno").textContent="Item "+(idx+1)+" of "+Q.length;
+  $("topic").textContent=q.t;
+  $("pbar").style.width=(idx/Q.length*100)+"%";
+  $("qtext").textContent=q.q;
+  $("fb").classList.add("hidden"); $("next").disabled=true;
+  $("next").textContent= idx===Q.length-1 ? "See results" : "Next item";
+  const box=$("opts"); box.innerHTML="";
+  q.o.forEach((t,i)=>{
+    const b=document.createElement("button"); b.className="opt"; b.type="button";
+    b.innerHTML='<span class="k">'+L[i]+'.</span><span></span>'; b.lastChild.textContent=t;
+    b.onclick=()=>pick(i); box.appendChild(b);
+  });
+}
+function pick(i){
+  if(locked) return; locked=true;
+  const q=Q[idx]; answers[idx]=i;
+  [...$("opts").children].forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.a) b.classList.add("right");
+    else if(j===i) b.classList.add("wrong");
+  });
+  const ok=i===q.a, fb=$("fb");
+  fb.className="fb"+(ok?"":" bad");
+  fb.textContent= ok ? "Correct!" : "Not quite. The correct answer is "+L[q.a]+". "+q.o[q.a];
+  $("next").disabled=false; $("next").focus();
+}
+$("next").onclick=()=>{ if(idx<Q.length-1){idx++;render();} else finish(); };
+
+function finish(){
+  const score=answers.reduce((s,a,i)=>s+(a===Q[i].a?1:0),0);
+  const secs=Math.round((Date.now()-startTime)/1000);
+  $("play").classList.add("hidden"); $("done").classList.remove("hidden");
+  $("who").textContent=player.name+" \u00b7 "+player.section+" \u00b7 LRN "+player.lrn;
+  $("sc").textContent=score;
+  $("msg").textContent= score>=18?"Excellent work!":score>=15?"Very good. Review the items you missed.":score>=10?"Good effort. Study the items you missed.":"Keep practicing. Review the lessons and ask your teacher for help.";
+  $("review").innerHTML=Q.map((q,i)=>{
+    const ok=answers[i]===q.a;
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+L[answers[i]]+'</td><td>'+L[q.a]+'</td><td>'+(ok?'<span class="tag" style="color:var(--ok)">Correct</span>':'<span class="tag" style="color:var(--bad)">Wrong</span>')+'</td></tr>';
+  }).join("");
+  save({action:"submit",name:player.name,lrn:player.lrn,section:player.section,score,total:Q.length,seconds:secs,answers:answers.map(a=>L[a]).join(""),key:Q.map(q=>L[q.a]).join(""),submittedAt:new Date().toISOString()});
+}
+$("seeLb").onclick=()=>show("lb");
+
+/* ===== BACKEND ===== */
+async function post(payload){
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+  return r.json();
+}
+async function save(payload){
+  const s=$("saveStatus"); s.className="status"; s.textContent="Saving your result...";
+  lastSaved=payload;
+  try{
+    const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    const j=await r.json();
+    if(j && j.ok===false) throw new Error(j.error||"Server error");
+    s.textContent="Result saved to the leaderboard.";
+  }catch(e){
+    s.className="status err"; s.textContent="Could not reach the server. Your result is kept on this device and will be sent next time you open the leaderboard.";
+    queue(payload);
+  }
+}
+function queue(p){ try{const q=JSON.parse(localStorage.getItem("tleict_queue")||"[]"); q.push(p); localStorage.setItem("tleict_queue",JSON.stringify(q));}catch(e){} }
+async function flush(){
+  let q=[]; try{q=JSON.parse(localStorage.getItem("tleict_queue")||"[]");}catch(e){}
+  if(!q.length) return;
+  const left=[];
+  for(const p of q){
+    try{ const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}); const j=await r.json(); if(j.ok===false && j.error!=="ALREADY_COMPLETED") left.push(p);}catch(e){left.push(p);}
+  }
+  try{localStorage.setItem("tleict_queue",JSON.stringify(left));}catch(e){}
+}
+async function get(action,extra){
+  const r=await fetch(API_URL+"?action="+action+(extra||"")+"&t="+Date.now());
+  const j=await r.json();
+  if(j.ok===false) throw new Error(j.error||"Server error");
+  return j;
+}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>{s=+s||0;return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+
+/* ===== LEADERBOARD ===== */
+async function loadLb(){
+  const st=$("lbStatus"), body=$("lbBody"); st.className="status"; st.textContent="Loading..."; body.innerHTML="";
+  try{
+    await flush();
+    const j=await get("leaderboard");
+    const rows=(j.rows||[]);
+    if(!rows.length){ st.textContent="No scores yet. Be the first to take the quiz."; return; }
+    st.textContent=rows.length+" learner"+(rows.length>1?"s":"")+" on the board.";
+    body.innerHTML=rows.slice(0,50).map((r,i)=>{
+      const me=player.lrn ? String(r.lrn||"")===player.lrn : (player.name && r.name && r.name.toLowerCase()===player.name.toLowerCase());
+      const l=String(r.lrn||""); const mlrn=l.length>=12?l.slice(0,3)+"******"+l.slice(-3):"-";
+      const medal=i===0?"1":i===1?"2":i===2?"3":(i+1);
+      return '<tr class="'+(me?'me':'')+'"><td class="rank">'+medal+'</td><td>'+esc(r.name)+(me?' (you)':'')+'</td><td class="mono">'+mlrn+'</td><td>'+esc(r.section)+'</td><td class="num">'+esc(r.score)+'/'+esc(r.total||20)+'</td><td class="num">'+fmt(r.seconds)+'</td></tr>';
+    }).join("");
+  }catch(e){ st.className="status err"; st.textContent="Could not load the leaderboard. Check your connection and the Apps Script deployment, then refresh."; }
+}
+$("refLb").onclick=loadLb;
+
+/* ===== ITEM ANALYSIS ===== */
+async function loadIa(){
+  const st=$("iaStatus"), body=$("iaBody"); st.className="status"; st.textContent="Loading..."; body.innerHTML=""; $("iaStats").innerHTML="";
+  try{
+    await flush();
+    const j=await get("items");
+    const n=j.takers||0;
+    if(!n){ st.textContent="No responses yet. Item analysis appears after the first learner finishes."; renderIa(j.items||[],0); return; }
+    st.textContent="Based on "+n+" learner"+(n>1?"s":"")+".";
+    renderIa(j.items||[],n,j);
+  }catch(e){ st.className="status err"; st.textContent="Could not load item analysis. Check your connection and the Apps Script deployment, then refresh."; }
+}
+function renderIa(items,n,j){
+  const map={}; items.forEach(it=>map[it.item]=it);
+  let hardest=null,easiest=null;
+  const rows=Q.map((q,i)=>{
+    const it=map[i+1]||{counts:{A:0,B:0,C:0,D:0},correct:0};
+    const c=it.counts||{A:0,B:0,C:0,D:0};
+    const total=n||0;
+    const p=total?it.correct/total:0;
+    if(total){ if(!hardest||p<hardest.p) hardest={i:i+1,p}; if(!easiest||p>easiest.p) easiest={i:i+1,p}; }
+    const lvl=!total?"-":p>=.8?"Easy":p>=.3?"Moderate":"Difficult";
+    const cls=p>=.8?"":p>=.3?"mid":"low";
+    const dist=L.map((l,k)=>'<span class="'+(k===q.a?'c':'')+'">'+l+': '+(c[l]||0)+'</span>').join("");
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(q.q)+'<div class="note">Answer: '+L[q.a]+'. '+esc(q.o[q.a])+'</div></td>'+
+      '<td><b>'+(it.correct||0)+'</b> of '+total+' ('+Math.round(p*100)+'%)<br><span class="bar '+cls+'" style="width:'+Math.round(p*100)+'px"></span></td>'+
+      '<td><div class="dist">'+dist+'</div></td><td><span class="tag">'+lvl+' '+(total?p.toFixed(2):'')+'</span></td></tr>';
+  });
+  $("iaBody").innerHTML=rows.join("");
+  if(n){
+    const avg=j&&j.avgScore!=null?(+j.avgScore).toFixed(1):"-";
+    $("iaStats").innerHTML=
+      '<div class="stat"><b>'+n+'</b>Takers</div>'+
+      '<div class="stat"><b>'+avg+' / 20</b>Average score</div>'+
+      '<div class="stat"><b>Item '+(easiest?easiest.i:"-")+'</b>Easiest</div>'+
+      '<div class="stat"><b>Item '+(hardest?hardest.i:"-")+'</b>Hardest</div>';
+  }
+}
+$("refIa").onclick=loadIa;
+</script>
+</body>
+</html>
