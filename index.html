@@ -82,7 +82,7 @@ footer{text-align:center;color:var(--mute);font-size:.82rem;padding:0 16px 30px}
 <nav role="tablist" aria-label="Sections">
   <button role="tab" id="t-quiz" aria-selected="true" data-view="quiz">Quiz</button>
   <button role="tab" id="t-lb" aria-selected="false" data-view="lb">Leaderboard</button>
-  <button role="tab" id="t-ia" aria-selected="false" data-view="ia">Item analysis</button>
+  <button role="tab" id="t-ia" class="hidden" aria-selected="false" data-view="ia">Teacher: Item analysis</button>
 </nav>
 
 <main>
@@ -139,10 +139,18 @@ footer{text-align:center;color:var(--mute);font-size:.82rem;padding:0 16px 30px}
 
   <!-- ITEM ANALYSIS -->
   <section id="v-ia" class="hidden">
-    <div class="panel">
+    <div class="panel" id="iaGate">
+      <h2 style="margin-top:0">Teacher access</h2>
+      <p class="note">Item analysis is for teachers only. Enter the teacher passcode.</p>
+      <label for="tpass">Passcode</label>
+      <input id="tpass" type="password" autocomplete="off">
+      <div class="row"><button class="primary" id="tgo">Unlock</button></div>
+      <p id="gateErr" class="status err hidden"></p>
+    </div>
+    <div class="panel hidden" id="iaWrap">
       <div class="row" style="justify-content:space-between;margin:0 0 8px">
         <h2 style="margin:0">Item analysis</h2>
-        <button class="ghost" id="refIa">Refresh</button>
+        <span><button class="ghost" id="refIa">Refresh</button> <button class="ghost" id="lockIa">Lock</button></span>
       </div>
       <p id="iaStatus" class="status">Loading...</p>
       <div class="stats" id="iaStats"></div>
@@ -187,6 +195,8 @@ const $ = id => document.getElementById(id);
 
 /* ===== NAV ===== */
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+function teacherTab(){ $("t-ia").classList.toggle("hidden", location.hash!=="#teacher" && !sessionStorage.getItem("tleict_tpass")); }
+teacherTab(); window.addEventListener("hashchange",()=>{ teacherTab(); if(location.hash!=="#teacher" && !sessionStorage.getItem("tleict_tpass")) show("quiz"); });
 function show(v){
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===v));
   ["quiz","lb","ia"].forEach(x=>$("v-"+x).classList.toggle("hidden",x!==v));
@@ -333,16 +343,30 @@ $("refLb").onclick=loadLb;
 
 /* ===== ITEM ANALYSIS ===== */
 async function loadIa(){
+  const pass=sessionStorage.getItem("tleict_tpass");
+  if(!pass){ $("iaGate").classList.remove("hidden"); $("iaWrap").classList.add("hidden"); return; }
+  $("iaGate").classList.add("hidden"); $("iaWrap").classList.remove("hidden");
   const st=$("iaStatus"), body=$("iaBody"); st.className="status"; st.textContent="Loading..."; body.innerHTML=""; $("iaStats").innerHTML="";
   try{
     await flush();
-    const j=await get("items");
+    const j=await get("items","&key="+encodeURIComponent(pass));
     const n=j.takers||0;
     if(!n){ st.textContent="No responses yet. Item analysis appears after the first learner finishes."; renderIa(j.items||[],0); return; }
     st.textContent="Based on "+n+" learner"+(n>1?"s":"")+".";
     renderIa(j.items||[],n,j);
-  }catch(e){ st.className="status err"; st.textContent="Could not load item analysis. Check your connection and the Apps Script deployment, then refresh."; }
+  }catch(e){
+    if(String(e.message).indexOf("UNAUTHORIZED")>=0){ lockIa("Wrong passcode."); return; }
+    st.className="status err"; st.textContent="Could not load item analysis. Check your connection and the Apps Script deployment, then refresh.";
+  }
 }
+function lockIa(msg){
+  sessionStorage.removeItem("tleict_tpass");
+  $("iaWrap").classList.add("hidden"); $("iaGate").classList.remove("hidden"); $("tpass").value="";
+  const g=$("gateErr"); if(msg){ g.textContent=msg; g.classList.remove("hidden"); } else g.classList.add("hidden");
+}
+$("tgo").onclick=()=>{ const v=$("tpass").value; if(!v) return; sessionStorage.setItem("tleict_tpass",v); $("gateErr").classList.add("hidden"); loadIa(); };
+$("tpass").addEventListener("keydown",e=>{ if(e.key==="Enter") $("tgo").click(); });
+$("lockIa").onclick=()=>{ lockIa(); if(location.hash!=="#teacher") { teacherTab(); show("quiz"); } };
 function renderIa(items,n,j){
   const map={}; items.forEach(it=>map[it.item]=it);
   let hardest=null,easiest=null;

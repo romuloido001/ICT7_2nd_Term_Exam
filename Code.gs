@@ -16,6 +16,9 @@ var HEADERS = ['Timestamp', 'Name', 'Section', 'Score', 'Total', 'Seconds', 'Ans
 // Paste the ID from your Sheet URL: https://docs.google.com/spreadsheets/d/<149ShWudyvc5SGdpAGXCX0TKJJd7HIDJA_XZyGCahAQw>/edit
 var SPREADSHEET_ID = '';
 
+// Teacher passcode for the item analysis. CHANGE THIS before deploying.
+var TEACHER_PASSCODE = 'ict-teacher-2026';
+
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet() ||
     (SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : null);
@@ -102,7 +105,10 @@ function doGet(e) {
     // Only completed attempts count (rows without a Status are older completed rows)
     data = data.filter(function (r) { return String(r[9] || '') !== 'In progress'; });
     if (action === 'leaderboard') return json_(leaderboard_(data));
-    if (action === 'items') return json_(items_(data));
+    if (action === 'items') {
+      if (String(e.parameter.key || '') !== TEACHER_PASSCODE) return json_({ ok: false, error: 'UNAUTHORIZED' });
+      return json_(items_(data));
+    }
     return json_({ ok: true, message: 'TLE-ICT Term 2 Quiz API' });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
